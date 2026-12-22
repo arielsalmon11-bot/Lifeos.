@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>LifeOS Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #090d16 0%, #111827 50%, #1e1b4b 100%);
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --accent-2: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Heebo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    
+    body {
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      overflow-x: hidden;
+      transition: background 1s ease;
+    }
+
+    /* Ambient Glow Blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .blob-1 { width: 280px; height: 280px; background: #4f46e5; top: -60px; right: -60px; }
+    .blob-2 { width: 240px; height: 240px; background: #06b6d4; bottom: 80px; left: -60px; }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 18px; }
+
+    /* Header */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; padding-top: 6px;
+    }
+    .brand { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.5px; background: linear-gradient(90deg, #fff, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .greeting { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+    .clock-pill {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      padding: 6px 14px; border-radius: 99px; font-weight: 700; font-size: 0.95rem;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Glass Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card-title {
+      font-size: 0.95rem; font-weight: 700; color: #e2e8f0;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.35s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Weather Banner */
+    .weather-grid { display: flex; justify-content: space-between; align-items: center; }
+    .temp-big { font-size: 2.6rem; font-weight: 900; line-height: 1; }
+    .weather-meta { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+    .outfit-tip {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--card-border);
+      font-size: 0.88rem; color: #cbd5e1; display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Current Class Highlight */
+    .status-badge {
+      font-size: 0.72rem; padding: 3px 9px; border-radius: 99px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .class-focus { font-size: 1.35rem; font-weight: 800; margin: 4px 0; }
+    .countdown-bar { font-size: 0.85rem; color: var(--accent-2); font-weight: 500; }
+
+    /* Pomodoro Timer */
+    .timer-display { font-size: 3.2rem; font-weight: 900; text-align: center; letter-spacing: 2px; margin: 8px 0 14px; font-variant-numeric: tabular-nums; }
+    .btn-row { display: flex; gap: 10px; justify-content: center; }
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 18px; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: white; border: 1px solid var(--card-border); }
+    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+    /* Habits */
+    .habit-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; background: rgba(0,0,0,0.2); border-radius: 14px; margin-bottom: 8px;
+      border: 1px solid transparent; transition: 0.2s;
+    }
+    .habit-item.done { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); }
+    .habit-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+    .check-circle {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--text-muted);
+      display: flex; align-items: center; justify-content: center; font-size: 0.75rem; transition: 0.2s;
+    }
+    .habit-item.done .check-circle { background: var(--success); border-color: var(--success); color: white; }
+    .streak-pill { font-size: 0.75rem; background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 3px 8px; border-radius: 99px; font-weight: 700; }
+
+    /* Schedule Editor */
+    .day-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+    .day-tab {
+      padding: 7px 14px; border-radius: 99px; background: rgba(255,255,255,0.06);
+      border: 1px solid var(--card-border); color: var(--text-muted); font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .day-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .sched-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px; background: rgba(0,0,0,0.22); border-radius: 14px; margin-bottom: 8px;
+      border-right: 4px solid var(--accent);
+    }
+    .sched-row.now { border-right-color: var(--success); background: rgba(16, 185, 129, 0.12); }
+    .sched-time { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .sched-sub { font-size: 1rem; font-weight: 700; }
+
+    /* Inputs */
+    input, select, textarea {
+      width: 100%; padding: 10px 14px; border-radius: 12px;
+      background: rgba(0,0,0,0.3); border: 1px solid var(--card-border);
+      color: white; font-size: 0.92rem; outline: none; margin-bottom: 10px;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+
+    /* AI Chat */
+    .chat-box {
+      height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      padding: 10px; background: rgba(0,0,0,0.22); border-radius: 16px; margin-bottom: 12px;
+    }
+    .msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 0.9rem; line-height: 1.45; }
+    .msg.user { align-self: flex-start; background: var(--accent); color: white; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-end; background: rgba(255,255,255,0.09); border: 1px solid var(--card-border); border-bottom-left-radius: 4px; }
+    .quick-prompts { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 4px; }
+    .chip {
+      background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe; padding: 6px 12px; border-radius: 99px; font-size: 0.78rem; white-space: nowrap; cursor: pointer;
+    }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { margin-bottom: 0; }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 560px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-radius: 22px; padding: 8px 10px;
+      display: flex; justify-content: space-around; align-items: center;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      z-index: 100;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--text-muted); font-size: 0.72rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 14px; cursor: pointer; transition: 0.2s;
+    }
+    .nav-item span { font-size: 1.25rem; }
+    .nav-item.active { color: white; background: rgba(99, 102, 241, 0.25); }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand">LifeOS Pro</div>
+        <div class="greeting" id="greetingText">טוען...</div>
+      </div>
+      <div class="clock-pill" id="liveClock">00:00</div>
+    </header>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-home" class="view active">
+      <!-- Weather & Outfit -->
+      <div class="card">
+        <div class="card-title">
+          <span>🌤️ מזג אוויר • ראש העין</span>
+          <span id="weatherStatus" style="font-size:0.75rem; color:var(--text-muted);">מתעדכן...</span>
+        </div>
+        <div class="weather-grid">
+          <div>
+            <div class="temp-big" id="tempVal">--°</div>
+            <div class="weather-meta" id="weatherDesc">בודק תחזית חיה...</div>
+          </div>
+          <div style="font-size: 2.8rem;" id="weatherIcon">⛅</div>
+        </div>
+        <div class="outfit-tip" id="outfitTip">👕 המלצת לבוש תופיע מיד...</div>
+      </div>
+
+      <!-- Current / Next Class -->
+      <div class="card">
+        <div class="card-title">
+          <span>⏱️ מצב שיעורים עכשיו</span>
+          <span class="status-badge" id="classBadge">LIVE</span>
+        </div>
+        <div class="class-focus" id="currentClassName">אין שיעור כרגע</div>
+        <div class="countdown-bar" id="classCountdown">בודק מערכת שעות...</div>
+      </div>
+
+      <!-- Focus Timer (Pomodoro) -->
+      <div class="card">
+        <div class="card-title">
+          <span>🎯 טיימר פוקוס (Pomodoro)</span>
+          <span id="timerMode" style="font-size:0.75rem; color:var(--accent-2);">לימודים • 25 דק'</span>
+        </div>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="toggleTimer()" id="timerBtn">התחל</button>
+          <button class="btn btn-ghost" onclick="resetTimer(25)">25 דק'</button>
+          <button class="btn btn-ghost" onclick="resetTimer(5)">הפסקה 5</button>
+        </div>
+      </div>
+
+      <!-- Habit Tracker -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔥 הרגלים יומיים (Streaks)</span>
+          <button class="btn btn-ghost" style="padding:4px 10px; font-size:0.75rem;" onclick="addHabitPrompt()">+ הרגל</button>
+        </div>
+        <div id="habitsList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SCHEDULE -->
+    <section id="view-schedule" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>📅 מערכת שעות חכמה</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">עריכה חיה מהמסך</span>
+        </div>
+        <div class="day-tabs" id="dayTabs"></div>
+        <div id="scheduleList"></div>
+        
+        <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--card-border);">
+          <div style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">הוספת שיעור / אימון ליום הנבחר:</div>
+          <div style="display:flex; gap:8px;">
+            <input type="time" id="newStart" value="08:00" style="flex:1;" />
+            <input type="time" id="newEnd" value="08:45" style="flex:1;" />
+          </div>
+          <input type="text" id="newSubject" placeholder="שם השיעור / אימון (למשל: מתמטיקה)" />
+          <button class="btn btn-primary" style="width:100%;" onclick="addScheduleItem()">+ הוסף למערכת</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: AI ASSISTANT -->
+    <section id="view-ai" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>🤖 עוזר AI • תכנון זמן ושיעורים</span>
+          <button class="btn btn-ghost" style="padding:4px 10px; font-size:0.72rem;" onclick="toggleApiConfig()">⚙️ API</button>
+        </div>
+
+        <div id="apiConfigBox" style="display:none; margin-bottom:12px; padding:10px; background:rgba(0,0,0,0.3); border-radius:12px;">
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">
+            אופציונלי: הדבק מפתח Gemini API לחיבור מלא לאינטרנט (נשמר רק בטלפון שלך).
+          </div>
+          <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+          <button class="btn btn-primary" style="width:100%; padding:8px;" onclick="saveApiKey()">שמור מפתח</button>
+        </div>
+
+        <div class="quick-prompts">
+          <div class="chip" onclick="sendQuick('תכנן לי לו״ז לאחה״צ')">📅 תכנן לי לו״ז</div>
+          <div class="chip" onclick="sendQuick('יש לי מבחן במתמטיקה, איך ללמוד?')">📐 הכנה למבחן</div>
+          <div class="chip" onclick="sendQuick('תן לי טיפ לפתרון שיעורים מהר')">⚡ פוקוס בשיעורים</div>
+          <div class="chip" onclick="sendQuick('איך לשלב אימונים ולימודים?')">🏀 ספורט ולימודים</div>
+        </div>
+
+        <div class="chat-box" id="chatBox">
+          <div class="msg ai">אהלן! אני עוזר ה-AI שלך ב-LifeOS 🚀<br>אני מתמחה בתכנון זמן, ארגון לוז יומי ועזרה בשיעורי בית. מה עומד על הפרק היום?</div>
+        </div>
+
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="שאל אותי על תרגיל, לוז או תכנון..." onkeypress="if(event.key==='Enter') sendChat()" />
+          <button class="btn btn-primary" onclick="sendChat()">שלח</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: GOALS & JOURNAL -->
+    <section id="view-goals" class="view">
+      <div class="card">
+        <div class="card-title"><span>🎯 משימות ויעדים</span></div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="goalInput" placeholder="משימה או יעד חדש..." style="margin-bottom:0;" />
+          <button class="btn btn-primary" onclick="addGoal()">הוסף</button>
+        </div>
+        <div id="goalsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav>
+    <div class="nav-item active" onclick="switchTab('home', this)"><span>🏠</span>ראשי</div>
+    <div class="nav-item" onclick="switchTab('schedule', this)"><span>📅</span>מערכת</div>
+    <div class="nav-item" onclick="switchTab('ai', this)"><span>🤖</span>AI עוזר</div>
+    <div class="nav-item" onclick="switchTab('goals', this)"><span>🎯</span>יעדים</div>
+  </nav>
+
+  <script>
+    // --- Navigation ---
+    function switchTab(tab, el) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      el.classList.add('active');
+    }
+
+    // --- Live Clock & Dynamic Theme ---
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('liveClock').textContent = `${String(h).padStart(2,'0')}:${m}`;
+
+      let greet = 'ערב טוב 👋';
+      if (h >= 5 && h < 12) greet = 'בוקר טוב ☀️';
+      else if (h >= 12 && h < 17) greet = 'צהריים טובים 🌤️';
+      else if (h >= 17 && h < 21) greet = 'אחר צהריים טובים 🌇';
+      document.getElementById('greetingText').textContent = greet;
+
+      // Dynamic background by hour
+      if (h >= 6 && h < 16) {
+        document.documentElement.style.setProperty('--bg-grad', 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f3460 100%)');
+      } else if (h >= 16 && h < 20) {
+        document.documentElement.style.setProperty('--bg-grad', 'linear-gradient(135deg, #1a1025 0%, #1e1b4b 50%, #311b3b 100%)');
+      } else {
+        document.documentElement.style.setProperty('--bg-grad', 'linear-gradient(135deg, #090d16 0%, #111827 50%, #1e1b4b 100%)');
+      }
+      updateCurrentClass();
+    }
+    setInterval(updateClock, 1000);
+
+    // --- Weather API (Open-Meteo for Rosh Haayin) ---
+    async function loadWeather() {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.0956&longitude=34.9566&current_weather=true');
+        const data = await res.json();
+        const w = data.current_weather;
+        const temp = Math.round(w.temperature);
+        document.getElementById('tempVal').textContent = `${temp}°`;
+        document.getElementById('weatherStatus').textContent = 'מעודכן';
+        
+        let icon = '☀️', desc = 'בהיר ונעים', tip = '👕 חולצה קצרה או דקה.';
+        if (w.weathercode >= 51) { icon = '🌧️'; desc = 'גשם באזור'; tip = '☔ קח מעיל גשם ומטרייה!'; }
+        else if (w.weathercode >= 3) { icon = '☁️'; desc = 'מעונן'; tip = '🧥 סווטשירט קל יעבוד מעולה.'; }
+        else if (temp <= 16) { icon = '🌙'; desc = 'קריר'; tip = '🧥 שים עליך הודי או ג׳קט.'; }
+        else if (temp >= 28) { icon = '🔥'; desc = 'חם'; tip = '🧴 חולצה קלה ובקבוק מים חובה!'; }
+
+        document.getElementById('weatherIcon').textContent = icon;
+        document.getElementById('weatherDesc').textContent = `${desc} • רוח ${w.windspeed} קמ״ש`;
+        document.getElementById('outfitTip').textContent = tip;
+      } catch (e) {
+        document.getElementById('weatherStatus').textContent = 'לא מקוון';
+        document.getElementById('weatherDesc').textContent = 'לא ניתן למשוך תחזית כרגע';
+      }
+    }
+    loadWeather();
+
+    // --- Schedule (Editable + LocalStorage) ---
+    const days = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳'];
+    let selectedDay = new Date().getDay();
+    if (selectedDay > 5) selectedDay = 0;
+
+    const defaultSchedule = {
+      0: [{ start: '08:00', end: '09:30', sub: 'מתמטיקה' }, { start: '10:00', end: '11:30', sub: 'אנגלית' }],
+      1: [{ start: '08:00', end: '09:30', sub: 'היסטוריה' }, { start: '16:30', end: '18:00', sub: 'אימון כדורסל 🏀' }],
+      2: [{ start: '08:00', end: '09:30', sub: 'לשון' }, { start: '10:00', end: '11:30', sub: 'ערבית' }],
+      3: [{ start: '08:00', end: '09:30', sub: 'תנ״ך' }, { start: '16:30', end: '18:00', sub: 'אימון כדורסל 🏀' }],
+      4: [{ start: '08:00', end: '09:30', sub: 'מתמטיקה' }],
+      5: [{ start: '08:00', end: '10:00', sub: 'חזרה שבועית' }]
+    };
+    let schedule = JSON.parse(localStorage.getItem('lifeos_schedule')) || defaultSchedule;
+
+    function renderDayTabs() {
+      const box = document.getElementById('dayTabs');
+      box.innerHTML = '';
+      days.forEach((d, idx) => {
+        const btn = document.createElement('div');
+        btn.className = 'day-tab' + (idx === selectedDay ? ' active' : '');
+        btn.textContent = 'יום ' + d;
+        btn.onclick = () => { selectedDay = idx; renderDayTabs(); renderSchedule(); };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderSchedule() {
+      const list = document.getElementById('scheduleList');
+      list.innerHTML = '';
+      const items = (schedule[selectedDay] || []).sort((a,b) => a.start.localeCompare(b.start));
+      if (!items.length) {
+        list.innerHTML = '<div style="color:var(--text-muted); font-size:0.88rem; padding:10px 0;">אין שיעורים ליום זה.</div>';
+        return;
+      }
+      items.forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'sched-row';
+        row.innerHTML = `
+          <div>
+            <div class="sched-sub">${item.sub}</div>
+            <div class="sched-time">${item.start} - ${item.end}</div>
+          </div>
+          <button class="btn btn-danger" style="padding:5px 10px; font-size:0.75rem;" onclick="deleteScheduleItem(${i})">מחק</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function addScheduleItem() {
+      const start = document.getElementById('newStart').value;
+      const end = document.getElementById('newEnd').value;
+      const sub = document.getElementById('newSubject').value.trim();
+      if (!sub) return;
+      if (!schedule[selectedDay]) schedule[selectedDay] = [];
+      schedule[selectedDay].push({ start, end, sub });
+      localStorage.setItem('lifeos_schedule', JSON.stringify(schedule));
+      document.getElementById('newSubject').value = '';
+      renderSchedule();
+      updateCurrentClass();
+    }
+
+    function deleteScheduleItem(i) {
+      schedule[selectedDay].splice(i, 1);
+      localStorage.setItem('lifeos_schedule', JSON.stringify(schedule));
+      renderSchedule();
+      updateCurrentClass();
+    }
+
+    function updateCurrentClass() {
+      const now = new Date();
+      const day = now.getDay();
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      const items = (schedule[day] || []).sort((a,b) => a.start.localeCompare(b.start));
+      const toMin = s => { const [h, m] = s.split(':').map(Number); return h*60 + m; };
+
+      let current = items.find(it => curMin >= toMin(it.start) && curMin < toMin(it.end));
+      let next = items.find(it => toMin(it.start) > curMin);
+
+      if (current) {
+        const left = toMin(current.end) - curMin;
+        document.getElementById('currentClassName').textContent = current.sub;
+        document.getElementById('classCountdown').textContent = `מסתיים בעוד ${left} דקות (${current.end})`;
+        document.getElementById('classBadge').textContent = 'בשיעור עכשיו';
+      } else if (next) {
+        const diff = toMin(next.start) - curMin;
+        document.getElementById('currentClassName').textContent = `הבא: ${next.sub}`;
+        document.getElementById('classCountdown').textContent = `מתחיל ב-${next.start} (עוד ${diff} דקות)`;
+        document.getElementById('classBadge').textContent = 'בקרוב';
+      } else {
+        document.getElementById('currentClassName').textContent = 'יום חופשי / הסתיים 🎉';
+        document.getElementById('classCountdown').textContent = 'זמן מעולה לחזרה, אימון או מנוחה';
+        document.getElementById('classBadge').textContent = 'פנוי';
+      }
+    }
+
+    // --- Pomodoro Timer ---
+    let timerSec = 25 * 60;
+    let timerInterval = null;
+    function renderTimer() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+      const s = String(timerSec % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'המשך';
+      } else {
+        btn.textContent = 'עצור';
+        timerInterval = setInterval(() => {
+          if (timerSec > 0) { timerSec--; renderTimer(); }
+          else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = 'התחל';
+            alert('⏰ הזמן הסתיים! כל הכבוד!');
+          }
+        }, 1000);
+      }
+    }
+    function resetTimer(min) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSec = min * 60;
+      document.getElementById('timerMode').textContent = min === 25 ? 'לימודים • 25 דק\'' : 'הפסקה • 5 דק\'';
+      document.getElementById('timerBtn').textContent = 'התחל';
+      renderTimer();
+    }
+
+    // --- Habits ---
+    let habits = JSON.parse(localStorage.getItem('lifeos_habits')) || [
+      { name: 'חזרה על מתמטיקה (30 דק׳)', streak: 3, done: false },
+      { name: 'אימון כדורסל / כושר', streak: 5, done: false },
+      { name: 'שתייה מרובה (2 ליטר)', streak: 2, done: false }
+    ];
+    function renderHabits() {
+      const box = document.getElementById('habitsList');
+      box.innerHTML = '';
+      habits.forEach((h, i) => {
+        const div = document.createElement('div');
+        div.className = 'habit-item' + (h.done ? ' done' : '');
+        div.innerHTML = `
+          <div class="habit-left" onclick="toggleHabit(${i})">
+            <div class="check-circle">${h.done ? '✓' : ''}</div>
+            <span style="font-size:0.9rem; font-weight:500;">${h.name}</span>
+          </div>
+          <span class="streak-pill">🔥 ${h.streak}</span>
+        `;
+        box.appendChild(div);
+      });
+    }
+    function toggleHabit(i) {
+      habits[i].done = !habits[i].done;
+      habits[i].streak += habits[i].done ? 1 : -1;
+      if (habits[i].streak < 0) habits[i].streak = 0;
+      localStorage.setItem('lifeos_habits', JSON.stringify(habits));
+      renderHabits();
+    }
+    function addHabitPrompt() {
+      const name = prompt('איזה הרגל חדש תרצה להוסיף?');
+      if (name && name.trim()) {
+        habits.push({ name: name.trim(), streak: 0, done: false });
+        localStorage.setItem('lifeos_habits', JSON.stringify(habits));
+        renderHabits();
+      }
+    }
+
+    // --- Goals ---
+    let goals = JSON.parse(localStorage.getItem('lifeos_goals')) || ['לסיים שיעורי בית', 'להתאמן על זריקות'];
+    function renderGoals() {
+      const box = document.getElementById('goalsList');
+      box.innerHTML = '';
+      goals.forEach((g, i) => {
+        const row = document.createElement('div');
+        row.className = 'habit-item';
+        row.innerHTML = `<span>${g}</span><button class="btn btn-danger" style="padding:4px 9px; font-size:0.75rem;" onclick="delGoal(${i})">בוצע ✓</button>`;
+        box.appendChild(row);
+      });
+    }
+    function addGoal() {
+      const inp = document.getElementById('goalInput');
+      if (!inp.value.trim()) return;
+      goals.push(inp.value.trim());
+      inp.value = '';
+      localStorage.setItem('lifeos_goals', JSON.stringify(goals));
+      renderGoals();
+    }
+    function delGoal(i) {
+      goals.splice(i, 1);
+      localStorage.setItem('lifeos_goals', JSON.stringify(goals));
+      renderGoals();
+    }
+
+    // --- AI Assistant ---
+    function toggleApiConfig() {
+      const box = document.getElementById('apiConfigBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      document.getElementById('geminiKeyInput').value = localStorage.getItem('lifeos_gemini_key') || '';
+    }
+    function saveApiKey() {
+      const k = document.getElementById('geminiKeyInput').value.trim();
+      localStorage.setItem('lifeos_gemini_key', k);
+      document.getElementById('apiConfigBox').style.display = 'none';
+      addMsg('ai', k ? 'מעולה! מפתח ה-Gemini נשמר. מעכשיו אני מחובר ל-AI מלא 🚀' : 'המפתח הוסר, חזרתי למצב עוזר חכם מובנה.');
+    }
+    function addMsg(role, text) {
+      const box = document.getElementById('chatBox');
+      const d = document.createElement('div');
+      d.className = 'msg ' + role;
+      d.innerHTML = text.replace(/\n/g, '<br>');
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+    }
+    function sendQuick(t) {
+      document.getElementById('chatInput').value = t;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById('chatInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      addMsg('user', q);
+
+      const apiKey = localStorage.getItem('lifeos_gemini_key');
+      if (apiKey) {
+        try {
+          addMsg('ai', 'חושב...');
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `אתה עוזר AI אישי באפליקציית LifeOS של תלמיד כיתה ט׳ בישראל. אתה מתמחה בתכנון זמן, לו״ז ועזרה בשיעורי בית. ענה בקצרה, בצורה ברורה ומעודדת בעברית. שאלה: ${q}` }] }]
+            })
+          });
+          const data = await res.json();
+          const box = document.getElementById('chatBox');
+          box.lastChild.remove();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'לא הצלחתי לקבל תשובה כרגע.';
+          addMsg('ai', reply);
+          return;
+        } catch (e) {
+          // fallback to built-in assistant
+        }
+      }
+
+      // Smart Built-in Assistant
+      setTimeout(() => {
+        let reply = 'אני כאן לעזור! נסה לשאול אותי על בניית לו״ז יומי, איך ללמוד למבחן, או לכתוב לי את נושא שיעורי הבית שלך.';
+        if (q.includes('לו') || q.includes('זמן') || q.includes('תכנן')) {
+          reply = 'הנה תוכנית זהב לאחה״צ:\n1. 15:30 - אוכל ומנוחה קצרה.\n2. 16:00 - סבב Pomodoro של 25 דק׳ על המשימה הכי קשה.\n3. 16:30 - הפסקה של 10 דק׳ (בלי מסך!).\n4. 16:40 - סיום שאר שיעורי הבית או חזרה למבחן.';
+        } else if (q.includes('מתמטיקה') || q.includes('מבחן')) {
+          reply = 'כדי להפציץ במתמטיקה:\n• אל תקרא פתרונות — תפתור בעצמך עם עט ודף.\n• תסמן את 3 התרגילים שהכי התקשית בהם ותחזור עליהם.\n• השתמש בטיימר הפוקוס במסך הראשי ל-25 דק׳ מרוכזות!';
+        } else if (q.includes('אימון') || q.includes('כדורסל') || q.includes('ספורט')) {
+          reply = 'שילוב מנצח של ספורט ולימודים:\nתמיד עדיף לסיים את החלק הכבד של שיעורי הבית *לפני* האימון, או להקדיש 25 דק׳ מיד אחרי המקלחת. ככה הראש נקי ויש לך רצף של ניצחונות!';
+        } else if (q.includes('פוקוס') || q.includes('מהר')) {
+          reply = 'הטריק הכי טוב: שים את הטלפון על "נא לא להפריע" בחדר אחר למשך 25 דקות בלבד, והפעל את טיימר ה-Pomodoro כאן באפליקציה. תופתע כמה מהר תסיים!';
+        }
+        addMsg('ai', reply);
+      }, 350);
+    }
+
+    // Init
+    updateClock();
+    renderDayTabs();
+    renderSchedule();
+    renderHabits();
+    renderGoals();
+  </script>
+</body>
+</html>
